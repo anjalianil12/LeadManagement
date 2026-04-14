@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lead Management CRM</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- ============================================ -->
+    <!--  LOADING SCREEN (while Firebase checks auth) -->
+    <!-- ============================================ -->
+    <div class="loading-screen" id="loading-screen">
+        <div class="spinner"></div>
+        <p>Loading...</p>
+    </div>
+
+    <!-- ============================================ -->
+    <!--  LOGIN SCREEN                                -->
+    <!-- ============================================ -->
+    <div class="login-screen" id="login-screen" style="display:none;">
+        <div class="login-card">
+            <div class="login-logo">LeadCRM</div>
+
+            <!-- Login Form -->
+            <div id="login-view">
+                <p class="login-subtitle">Sign in to your account</p>
+                <form id="login-form">
+                    <div class="form-group">
+                        <label for="login-email">Email</label>
+                        <input type="email" id="login-email" placeholder="e.g. admin@gmail.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="login-password">Password</label>
+                        <input type="password" id="login-password" placeholder="Enter password" required>
+                    </div>
+                    <p class="login-error" id="login-error"></p>
+                    <button type="submit" class="btn btn-primary" style="width:100%;margin-top:8px;">Sign In</button>
+                </form>
+                <p class="auth-switch">
+                    Don't have an account?
+                    <a href="#" id="show-signup">Create one</a>
+                </p>
+            </div>
+
+            <!-- Signup Form -->
+            <div id="signup-view" style="display:none;">
+                <p class="login-subtitle">Create a new account</p>
+                <form id="signup-form">
+                    <div class="form-group">
+                        <label for="signup-name">Full Name</label>
+                        <input type="text" id="signup-name" placeholder="e.g. Rahul Kumar" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="signup-email">Email</label>
+                        <input type="email" id="signup-email" placeholder="e.g. rahul@gmail.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="signup-password">Password (min 6 chars)</label>
+                        <input type="password" id="signup-password" placeholder="Create a password" minlength="6" required>
+                    </div>
+                    <div class="form-group">
+                        <p class="role-hint" style="margin-top:4px;">You will be registered as a <strong>Salesperson</strong>.</p>
+                    </div>
+                    <p class="login-error" id="signup-error"></p>
+                    <button type="submit" class="btn btn-primary" style="width:100%;margin-top:8px;">Create Account</button>
+                </form>
+                <p class="auth-switch">
+                    Already have an account?
+                    <a href="#" id="show-login">Sign in</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================ -->
+    <!--  APP SHELL (shown after login)               -->
+    <!-- ============================================ -->
+    <div class="app-shell" id="app-shell" style="display:none;">
+
+        <!-- ===== SIDEBAR ===== -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h2>LeadCRM</h2>
+                <button class="sidebar-close" id="sidebar-close">&times;</button>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-group">
+                    <div class="nav-group-title">Dashboard</div>
+                    <a href="#" class="nav-link active" data-page="dashboard">
+                        <span class="nav-icon">&#9776;</span> Dashboard
+                    </a>
+                </div>
+                <div class="nav-group">
+                    <div class="nav-group-title">Leads</div>
+                    <a href="#" class="nav-link" data-page="all-leads">
+                        <span class="nav-icon">&#9733;</span> All Leads
+                    </a>
+                    <a href="#" class="nav-link" data-page="add-lead" data-role="admin">
+                        <span class="nav-icon">&#43;</span> Add Lead
+                    </a>
+                </div>
+                <div class="nav-group" data-role="admin">
+                    <div class="nav-group-title">Management</div>
+                    <a href="#" class="nav-link" data-page="salespersons" data-role="admin">
+                        <span class="nav-icon">&#128100;</span> Salespersons
+                    </a>
+                </div>
+                <div class="nav-group">
+                    <div class="nav-group-title">AI</div>
+                    <a href="#" class="nav-link" data-page="chatbot">
+                        <span class="nav-icon">&#9881;</span> AI Assistant
+                    </a>
+                </div>
+            </nav>
+            <div class="sidebar-footer" id="sidebar-footer">
+                <div class="sidebar-user">
+                    <div class="sidebar-user-avatar" id="sidebar-avatar">A</div>
+                    <div class="sidebar-user-info">
+                        <div class="sidebar-user-name" id="sidebar-user-name">User</div>
+                        <div class="sidebar-user-role" id="sidebar-user-role">role</div>
+                    </div>
+                </div>
+                <button class="btn-logout" id="btn-logout" title="Logout">&#10132;</button>
+            </div>
+        </aside>
+
+        <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+        <!-- ===== MAIN CONTENT ===== -->
+        <main class="main-content">
+            <header class="topbar">
+                <button class="hamburger" id="hamburger">&#9776;</button>
+                <h1 id="page-title">Dashboard</h1>
+                <div class="topbar-right">
+                    <span class="topbar-user" id="topbar-user">User</span>
+                    <span class="topbar-role-badge" id="topbar-role-badge">role</span>
+                    <button class="btn-logout-top" id="btn-logout-top" title="Logout">Logout</button>
+                </div>
+            </header>
+
+            <!-- PAGE: DASHBOARD -->
+            <div class="page active" id="page-dashboard">
+                <div class="view-toggle">
+                    <button class="toggle-btn active" data-view="list" id="toggle-list">
+                        <span class="toggle-icon">&#9776;</span> List View
+                    </button>
+                    <button class="toggle-btn" data-view="kanban" id="toggle-kanban">
+                        <span class="toggle-icon">&#9638;</span> Kanban View
+                    </button>
+                </div>
+                <div class="dashboard-view active" id="dash-list-view">
+                    <div class="filters-bar">
+                        <input type="text" id="list-search" class="filter-input" placeholder="Search by name or email...">
+                        <select id="list-status-filter" class="filter-select">
+                            <option value="All">All Status</option>
+                            <option value="Lead">Lead</option>
+                            <option value="Contacted">Contacted</option>
+                            <option value="Confirmed">Confirmed</option>
+                            <option value="Paid">Paid</option>
+                        </select>
+                    </div>
+                    <div class="card">
+                        <div class="table-wrapper">
+                            <table id="leads-table">
+                                <thead><tr>
+                                    <th>#</th><th>Name</th><th>Phone</th><th>Email</th>
+                                    <th>Job Role</th><th>Status</th><th>Assigned To</th>
+                                    <th>Date</th><th>Actions</th>
+                                </tr></thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                        <p class="empty-msg" id="no-leads-msg">No leads found.</p>
+                    </div>
+                </div>
+                <div class="dashboard-view" id="dash-kanban-view">
+                    <div class="kanban-board" id="kanban-board">
+                        <div class="kanban-column" data-status="Lead">
+                            <div class="kanban-column-header status-lead"><span class="kanban-col-title">Lead</span><span class="kanban-col-count" id="count-Lead">0</span></div>
+                            <div class="kanban-cards" data-status="Lead"></div>
+                        </div>
+                        <div class="kanban-column" data-status="Contacted">
+                            <div class="kanban-column-header status-contacted"><span class="kanban-col-title">Contacted</span><span class="kanban-col-count" id="count-Contacted">0</span></div>
+                            <div class="kanban-cards" data-status="Contacted"></div>
+                        </div>
+                        <div class="kanban-column" data-status="Confirmed">
+                            <div class="kanban-column-header status-confirmed"><span class="kanban-col-title">Confirmed</span><span class="kanban-col-count" id="count-Confirmed">0</span></div>
+                            <div class="kanban-cards" data-status="Confirmed"></div>
+                        </div>
+                        <div class="kanban-column" data-status="Paid">
+                            <div class="kanban-column-header status-paid"><span class="kanban-col-title">Paid</span><span class="kanban-col-count" id="count-Paid">0</span></div>
+                            <div class="kanban-cards" data-status="Paid"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PAGE: ALL LEADS -->
+            <div class="page" id="page-all-leads">
+                <div class="filters-bar">
+                    <input type="text" id="all-leads-search" class="filter-input" placeholder="Search by name or email...">
+                    <select id="all-leads-status-filter" class="filter-select">
+                        <option value="All">All Status</option>
+                        <option value="Lead">Lead</option>
+                        <option value="Contacted">Contacted</option>
+                        <option value="Confirmed">Confirmed</option>
+                        <option value="Paid">Paid</option>
+                    </select>
+                </div>
+                <div class="card">
+                    <div class="table-wrapper">
+                        <table id="all-leads-table">
+                            <thead><tr>
+                                <th>#</th><th>Name</th><th>Phone</th><th>Email</th>
+                                <th>Job Role</th><th>Status</th><th>Assigned To</th>
+                                <th>Date</th><th>Actions</th>
+                            </tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                    <p class="empty-msg" id="no-all-leads-msg">No leads found.</p>
+                </div>
+            </div>
+
+            <!-- PAGE: ADD LEAD -->
+            <div class="page" id="page-add-lead">
+                <div class="card form-card">
+                    <h2>Add New Lead</h2>
+                    <form id="lead-form">
+                        <div class="form-row">
+                            <div class="form-group"><label for="lead-name">Name</label><input type="text" id="lead-name" placeholder="e.g. Rahul Kumar" required></div>
+                            <div class="form-group"><label for="lead-phone">Phone (with country code)</label><input type="tel" id="lead-phone" placeholder="e.g. 919876543210" required></div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group"><label for="lead-email">Email</label><input type="email" id="lead-email" placeholder="e.g. rahul@gmail.com" required></div>
+                            <div class="form-group"><label for="lead-jobrole">Job Role</label>
+                                <select id="lead-jobrole" required>
+                                    <option value="">-- Select --</option>
+                                    <option value="sales_executive">Sales Executive</option>
+                                    <option value="sales_manager">Sales Manager</option>
+                                    <option value="account_manager">Account Manager</option>
+                                    <option value="business_development">Business Development</option>
+                                    <option value="team_lead">Team Lead</option>
+                                    <option value="regional_manager">Regional Manager</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group"><label for="lead-status">Status</label>
+                                <select id="lead-status"><option value="Lead">Lead</option><option value="Contacted">Contacted</option><option value="Confirmed">Confirmed</option><option value="Paid">Paid</option></select>
+                            </div>
+                            <div class="form-group"><label for="lead-assign">Assign To (optional)</label>
+                                <select id="lead-assign"><option value="">-- None --</option></select>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Add Lead</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- PAGE: SALESPERSONS -->
+            <div class="page" id="page-salespersons">
+                <div class="card">
+                    <h2>All Salespersons</h2>
+                    <div class="table-wrapper">
+                        <table id="sp-table">
+                            <thead><tr>
+                                <th>#</th><th>Name</th><th>Email</th><th>Type</th><th>Leads Assigned</th><th>Actions</th>
+                            </tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                    <p class="empty-msg" id="no-sp-msg">No salespersons yet.</p>
+                </div>
+            </div>
+
+            <!-- PAGE: AI CHATBOT -->
+            <div class="page" id="page-chatbot">
+                <div class="card">
+                    <h2>AI Assistant</h2>
+                    <p class="chatbot-subtitle">Ask about your leads: "How many sales leads?" or "Summarize all leads"</p>
+                    <div id="chat-messages"></div>
+                    <form id="chat-form">
+                        <div class="chat-input-row">
+                            <input type="text" id="chat-input" placeholder="Ask something about your leads..." required>
+                            <button type="submit" class="btn btn-primary btn-send">Send</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- ============================================ -->
+    <!--  LEAD DETAIL MODAL                           -->
+    <!-- ============================================ -->
+    <div class="modal-overlay" id="lead-detail-overlay">
+        <div class="modal-card lead-detail-modal">
+            <div class="modal-header">
+                <h2 id="detail-modal-title">Lead Details</h2>
+                <button class="modal-close" id="detail-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="lead-detail-form">
+                    <input type="hidden" id="detail-doc-id">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="detail-name">Name</label>
+                            <input type="text" id="detail-name" readonly required>
+                        </div>
+                        <div class="form-group">
+                            <label for="detail-phone">Phone</label>
+                            <input type="tel" id="detail-phone" readonly required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="detail-email">Email</label>
+                            <input type="email" id="detail-email" readonly required>
+                        </div>
+                        <div class="form-group">
+                            <label for="detail-jobrole">Job Role</label>
+                            <select id="detail-jobrole" disabled required>
+                                <option value="sales_executive">Sales Executive</option>
+                                <option value="sales_manager">Sales Manager</option>
+                                <option value="account_manager">Account Manager</option>
+                                <option value="business_development">Business Development</option>
+                                <option value="team_lead">Team Lead</option>
+                                <option value="regional_manager">Regional Manager</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="detail-status">Status</label>
+                            <select id="detail-status" disabled>
+                                <option value="Lead">Lead</option>
+                                <option value="Contacted">Contacted</option>
+                                <option value="Confirmed">Confirmed</option>
+                                <option value="Paid">Paid</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="detail-assign">Assigned To</label>
+                            <select id="detail-assign" disabled>
+                                <option value="">-- None --</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Date Created</label>
+                            <input type="text" id="detail-date" readonly class="detail-readonly-field">
+                        </div>
+                    </div>
+                    <div class="detail-actions" id="detail-actions">
+                        <button type="button" class="btn btn-edit" id="detail-edit-btn">Edit</button>
+                        <button type="submit" class="btn btn-primary detail-hidden" id="detail-save-btn">Save</button>
+                        <button type="button" class="btn btn-cancel detail-hidden" id="detail-cancel-btn">Cancel</button>
+                        <button type="button" class="btn btn-delete" id="detail-delete-btn">Delete</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- IMPORTANT: type="module" so we can import Firebase -->
+    <script type="module" src="script.js"></script>
+</body>
+</html>
