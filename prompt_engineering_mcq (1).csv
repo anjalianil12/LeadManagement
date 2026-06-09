@@ -1,0 +1,11 @@
+Question Title,Option 1,Option 2,Option 3,Option 4,Correct Options,Marks
+What is the primary objective of prompt engineering?,To train AI models,To reduce AI cost,To give clear and structured instructions to AI,To replace human work,3,1
+Which principle best defines effective prompting?,Short prompts are always better,AI understands everything automatically,Output quality depends on input quality,AI tools do not need context,3,1
+Which of the following is NOT part of a basic prompt structure?,Task,Context,Format,Algorithm,4,1
+"In the Prompt Canvas (7 Blocks), what does Role define?",Output format,Who the AI should act as,Task complexity,Prompt length,2,1
+Which technique is best for improving reasoning accuracy in decision-making tasks?,Zero-shot prompting,Chain-of-thought prompting,Short prompts,Random prompts,2,1
+What is the main benefit of adding constraints in prompts?,Makes output longer,Reduces creativity,Improves precision and relevance,Slows down AI,3,1
+What does Chain-of-Thought prompting help with?,Image generation,Formatting outputs,Step-by-step reasoning and accuracy,Reducing token usage,3,1
+Which prompting technique is best for repetitive tasks with a specific style?,Zero-shot prompting,Few-shot prompting,Random prompting,Short prompting,2,1
+What is a common mistake beginners make while prompting?,Being too specific,Giving clear instructions,Being too vague,Using examples,3,1
+Why is prompt iteration important?,To reduce cost,To improve and refine outputs,To avoid AI usage,To delete previous responses,2,1
